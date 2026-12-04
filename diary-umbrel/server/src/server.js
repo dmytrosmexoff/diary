@@ -48,6 +48,7 @@ async function migrate() {
     id TEXT PRIMARY KEY, date TEXT NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL,
     name TEXT, size INT NOT NULL, data BYTEA NOT NULL, created BIGINT NOT NULL)`);
   await q(`CREATE INDEX IF NOT EXISTS media_date ON media (date)`);
+  await q(`CREATE TABLE IF NOT EXISTS app_icon (id INT PRIMARY KEY, mime TEXT NOT NULL, data BYTEA NOT NULL)`);
 }
 
 /* ---------- Пароли и шифрование ---------- */
@@ -227,12 +228,13 @@ const DUMP_TABLES = [
   ['docs', ['collection', 'id', 'data', 'updated']],
   ['settings', ['key', 'value']],
   ['media', ['id', 'date', 'kind', 'mime', 'name', 'size', 'data', 'created']],
+  ['app_icon', ['id', 'mime', 'data']],
 ];
 async function dumpSql() {
   let out = '-- diary-export v1\n';
   out += `-- created ${new Date().toISOString()}\n`;
   out += '-- Внимание: файл содержит хеши паролей и зашифрованный ключ 2FA. Восстановление требует тот же APP_SECRET.\n';
-  out += 'TRUNCATE users, docs, settings, media CASCADE;\n';
+  out += 'TRUNCATE users, docs, settings, media, app_icon CASCADE;\n';
   for (const [table, cols] of DUMP_TABLES) {
     const r = await q(`SELECT ${cols.join(', ')} FROM ${table} ORDER BY 1`);
     for (const row of r.rows) {
@@ -241,7 +243,7 @@ async function dumpSql() {
   }
   return out;
 }
-const SAFE_LINE = /^(INSERT INTO (users|docs|settings|media) \(|TRUNCATE users, docs, settings, media CASCADE;|--|\s*$)/;
+const SAFE_LINE = /^(INSERT INTO (users|docs|settings|media|app_icon) \(|TRUNCATE users, docs, settings, media, app_icon CASCADE;|--|\s*$)/;
 async function importSql(text) {
   if (!text.startsWith('-- diary-export v1')) throw bad('Файл не похож на экспорт дневника');
   for (const line of text.split('\n')) {
@@ -258,6 +260,17 @@ async function importSql(text) {
   } finally {
     c.release();
   }
+}
+
+/* ---------- Иконка приложения ---------- */
+async function sendIcon(res) {
+  const r = await q('SELECT mime, data FROM app_icon WHERE id = 1');
+  if (r.rows[0]) {
+    res.writeHead(200, { 'Content-Type': r.rows[0].mime, 'Cache-Control': 'no-cache' });
+    return res.end(r.rows[0].data);
+  }
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' });
+  res.end(fs.readFileSync(path.join(PUBLIC, 'icon-512.png')));
 }
 
 /* ---------- HTTP-утилиты ---------- */
@@ -322,8 +335,22 @@ async function handle(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
+  if (p === '/api/icon' && m === 'GET') return sendIcon(res);
+
   const user = await currentUser(req);
   if (!user) throw new HttpError(401, 'Нужен вход');
+
+  if (p === '/api/icon' && m === 'POST') {
+    const data = await readBody(req, 2 * 1024 * 1024);
+    if (data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw bad('Нужен PNG-файл');
+    await q(`INSERT INTO app_icon (id, mime, data) VALUES (1, 'image/png', $1)
+      ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`, [data]);
+    return send(res, 200, { ok: true });
+  }
+  if (p === '/api/icon' && m === 'DELETE') {
+    await q('DELETE FROM app_icon WHERE id = 1');
+    return send(res, 200, { ok: true });
+  }
 
   if (p === '/api/state') {
     if (m === 'GET') {

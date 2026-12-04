@@ -6,7 +6,7 @@ services:
     ports:
       - "3743:3743"
     # Замени OWNER на свой логин GitHub (маленькими буквами).
-    image: ghcr.io/dmytrosmexoff/diary-umbrel-server:1.0.0
+    image: ghcr.io/owner/diary-umbrel-server:1.0.0
     restart: on-failure
     environment:
       PORT: 3743

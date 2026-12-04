@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Дневник дня</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/api/icon">
+<link rel="apple-touch-icon" href="/api/icon">
 <style>
 :root{--primary:#494fdf;--primary-deep:#3a40c4;--ink:#191c1f;--body:#1f2226;--charcoal:#3a3d40;--mute:#505a63;--stone:#8d969e;--faint:#c9c9cd;--soft:#f4f4f4;--hair:#e2e2e7;--black:#000;--elev:#16181a;--on-dark-mute:rgba(255,255,255,.72);--r-lg:20px;--r-md:12px;--pill:9999px}
 *{box-sizing:border-box}
@@ -237,6 +240,12 @@ nav button{font-size:12px;padding:10px 0}
         <input type="text" id="fa2Code" placeholder="Код из приложения" inputmode="numeric">
         <button class="btn" id="btn2faConfirm" style="width:100%;margin-top:8px">Подтвердить</button>
       </div>
+    </div>
+    <div class="card"><label>Иконка приложения</label>
+      <div class="row"><img id="iconPreview" src="/api/icon" alt="" width="64" height="64" style="border-radius:14px;flex:none"><button class="btn ghost" id="iconPick">Загрузить картинку</button></div>
+      <input type="file" id="iconFile" accept="image/png,image/jpeg,image/webp" hidden>
+      <button class="btn ghost" id="iconReset" style="width:100%;margin-top:10px">Вернуть стандартную</button>
+      <p class="muted" style="margin:8px 0 0">Картинка обрежется до квадрата 512×512. Иконка на экране телефона обновится, если добавить приложение на экран «Домой» заново.</p>
     </div>
     <div class="card"><label>База данных</label>
       <p class="muted" id="dbStatus" style="margin:0 0 12px">Проверяю подключение…</p>
@@ -591,16 +600,6 @@ $('setCity').onclick=async()=>{
   }catch(e){$('cityInfo').textContent=netHint(e)+' Можно ввести координаты вручную, например 34.48, 133.36.'}
 };
 
-/* ---------- PWA: манифест прямо из кода ---------- */
-(function(){
-  const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#000"/><circle cx="420" cy="92" r="40" fill="#494fdf"/><text x="256" y="350" font-size="300" text-anchor="middle">🙂</text></svg>');
-  const m={name:'Дневник дня',short_name:'Дневник',start_url:'.',display:'standalone',background_color:'#000000',theme_color:'#000000',
-    icons:[{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'any'}]};
-  const l=document.createElement('link');l.rel='manifest';
-  l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
-  document.head.appendChild(l);
-  const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href=icon;document.head.appendChild(ai);
-})();
 
 /* ---------- Фото и видео (хранятся на сервере) ---------- */
 const MDB={
@@ -979,6 +978,38 @@ $('sqlFile').onchange=async e=>{
     setTimeout(()=>location.reload(),1200);
   }catch(err){toast(err.message)}
 };
+function setIconSrc(){
+  const v=Date.now();
+  ['apple-touch-icon','icon'].forEach(rel=>{const l=document.querySelector(`link[rel="${rel}"]`);if(l)l.href='/api/icon?v='+v});
+  $('iconPreview').src='/api/icon?v='+v;
+}
+function toSquarePng(file){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=512;c.height=512;
+      const x=c.getContext('2d');const s=Math.min(img.width,img.height);
+      x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,512,512);
+      c.toBlob(b=>b?res(b):rej(new Error('Не удалось обработать картинку')),'image/png');
+    };
+    img.onerror=()=>rej(new Error('Не удалось открыть картинку'));
+    img.src=URL.createObjectURL(file);
+  });
+}
+$('iconPick').onclick=()=>$('iconFile').click();
+$('iconFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){toast('Нужна картинка PNG, JPEG или WebP');return}
+  try{
+    const blob=await toSquarePng(f);
+    const r=await fetch('/api/icon',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob,credentials:'same-origin'});
+    if(r.status===401){showAuth(false);return}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'ошибка сохранения');
+    setIconSrc();toast('Иконка сохранена');
+  }catch(err){toast(err.message)}
+};
+$('iconReset').onclick=async()=>{try{await api('/api/icon',{method:'DELETE'});setIconSrc();toast('Возвращена стандартная иконка')}catch(err){toast(err.message)}};
 boot();
 </script>
 </body>
