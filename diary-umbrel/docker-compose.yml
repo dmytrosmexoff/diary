@@ -1,16 +1,10 @@
 version: "3.7"
 
 services:
-  app_proxy:
-    image: ghcr.io/getumbrel/app-proxy:latest
-    environment:
-      APP_HOST: server
-      APP_PORT: 3743
-      PROXY_AUTH_ADD: "false"
-    depends_on:
-      - server
 
   server:
+    ports:
+      - "3743:3743"
     # Замени OWNER на свой логин GitHub (маленькими буквами).
     image: ghcr.io/owner/diary-umbrel-server:1.0.0
     restart: on-failure
