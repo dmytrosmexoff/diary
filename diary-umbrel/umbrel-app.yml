@@ -9,7 +9,7 @@ description: >-
   погода по дням, итоги недели, месяца, сезона и года, важные даты
   с настраиваемыми напоминаниями. Данные хранятся в PostgreSQL,
   вход защищён паролем и 2FA, есть запасной пароль.
-developer: OWNER
+developer: dmytrosmexoff
 website: https://github.com/OWNER/diary-umbrel-store
 repo: https://github.com/OWNER/diary-umbrel-store
 support: https://github.com/OWNER/diary-umbrel-store/issues
