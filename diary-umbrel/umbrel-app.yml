@@ -14,7 +14,7 @@ website: https://github.com/OWNER/diary-umbrel-store
 repo: https://github.com/OWNER/diary-umbrel-store
 support: https://github.com/OWNER/diary-umbrel-store/issues
 submitter: OWNER
-submission: https://github.com/OWNER/diary-umbrel-store
+submission: https://github.com/dmytrosmexoff/diary-umbrel-store
 dependencies: []
 port: 3743
 releaseNotes: "Первая версия: сервер, 2FA, база данных, экспорт и импорт SQL."
