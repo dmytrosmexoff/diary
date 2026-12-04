@@ -1,0 +1,20 @@
+manifestVersion: 1
+id: diary-umbrel
+category: lifestyle
+name: Дневник дня
+version: "1.0.0"
+tagline: Личный дневник с настроением, погодой и важными датами
+description: >-
+  Дневник дня: до трёх смайликов за день, темы дня, фото и видео,
+  погода по дням, итоги недели, месяца, сезона и года, важные даты
+  с настраиваемыми напоминаниями. Данные хранятся в PostgreSQL,
+  вход защищён паролем и 2FA, есть запасной пароль.
+developer: OWNER
+website: https://github.com/OWNER/diary-umbrel-store
+repo: https://github.com/OWNER/diary-umbrel-store
+support: https://github.com/OWNER/diary-umbrel-store/issues
+submitter: OWNER
+submission: https://github.com/OWNER/diary-umbrel-store
+dependencies: []
+port: 3000
+releaseNotes: "Первая версия: сервер, 2FA, база данных, экспорт и импорт SQL."
