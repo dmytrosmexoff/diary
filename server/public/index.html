@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Дневник дня</title>
+<style>
+:root{--primary:#494fdf;--primary-deep:#3a40c4;--ink:#191c1f;--body:#1f2226;--charcoal:#3a3d40;--mute:#505a63;--stone:#8d969e;--faint:#c9c9cd;--soft:#f4f4f4;--hair:#e2e2e7;--black:#000;--elev:#16181a;--on-dark-mute:rgba(255,255,255,.72);--r-lg:20px;--r-md:12px;--pill:9999px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:400 16px/1.5 Inter,"Aeonik Pro",-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.2px}
+header.top{display:none}
+main{padding:0 0 96px}
+.hero{background:var(--black);position:relative;padding-top:env(safe-area-inset-top,0)}
+.hero::after{content:"";position:absolute;right:24px;top:calc(20px + env(safe-area-inset-top,0));width:14px;height:14px;border-radius:50%;background:var(--primary)}
+.hero::before{content:"";position:absolute;right:46px;top:calc(20px + env(safe-area-inset-top,0));width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);box-sizing:border-box}
+.hero .in{max-width:720px;margin:0 auto;padding:20px 24px 22px}
+h1{font:500 32px/1.19 "Aeonik Pro",Inter,-apple-system,Arial,sans-serif;letter-spacing:-.32px;color:#fff;margin:0 56px 4px 0;overflow-wrap:anywhere}
+.sub{color:var(--on-dark-mute);margin:0;font-size:14px;line-height:1.43;letter-spacing:0}
+@media (max-width:767px){h1{font-size:26px}}
+.body{max-width:720px;margin:0 auto;padding:20px 20px 0}
+b,strong{font-weight:600}
+.card{background:#fff;border:1px solid var(--hair);border-radius:var(--r-lg);padding:20px;margin-bottom:16px}
+.card:has(>.wx){border:0;padding:0}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px;letter-spacing:.16px}
+input,textarea,button{font:inherit;letter-spacing:inherit;color:inherit}
+input[type=text],input[type=date],textarea{width:100%;min-height:48px;background:#fff;border:1px solid var(--hair);border-radius:var(--r-md);padding:12px 16px;color:var(--ink)}
+input[type=text]:focus,input[type=date]:focus,textarea:focus{outline:1px solid var(--primary);border-color:var(--primary)}
+textarea{min-height:220px;resize:vertical;line-height:1.5}
+::placeholder{color:var(--stone)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn{min-height:48px;background:var(--black);color:#fff;border:0;border-radius:var(--pill);padding:12px 24px;font-weight:600;cursor:pointer}
+.btn:active{background:var(--charcoal)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.ghost:active{background:var(--hair)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}.row>.btn{flex:none}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mood{font-size:30px;line-height:1;padding:12px 0;border:2px solid var(--soft);border-radius:var(--r-md);background:var(--soft);cursor:pointer}
+.mood[aria-pressed=true]{border-color:var(--primary);background:#fff}
+.wx{display:flex;gap:16px;align-items:center;background:var(--elev);color:#fff;border-radius:var(--r-lg);padding:16px 20px}
+.wx .ico{font-size:36px;line-height:1}
+.wx b{font-size:20px;line-height:1.3;color:#fff;font-weight:600}
+.wx .muted{color:var(--on-dark-mute)}
+.muted{color:var(--mute);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--black);display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0))}
+nav button{flex:1;background:transparent;border:0;border-radius:var(--pill);padding:10px 0;color:var(--on-dark-mute);font-weight:600;font-size:13px;cursor:pointer}
+nav button[aria-selected=true]{background:#fff;color:var(--black)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--stone);padding-bottom:2px}
+.cal button{aspect-ratio:1;border:2px solid var(--soft);background:var(--soft);border-radius:var(--r-md);font-size:12px;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.cal button i{font-style:normal;font-size:18px;line-height:1.1;letter-spacing:-2px}
+.cal button i.m{font-size:11px;letter-spacing:-1px}
+.cal button.today{border-color:var(--primary);background:#fff}
+.cal button.empty{visibility:hidden}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+.seg button{min-height:40px;border:0;background:var(--soft);border-radius:var(--pill);color:var(--ink);font-weight:600;font-size:14px;letter-spacing:0;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--black);color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--soft);border-radius:var(--r-md);padding:14px;color:var(--mute);font-size:13px;line-height:1.4}
+.stat b{display:block;font-size:20px;line-height:1.3;margin-bottom:2px;color:var(--ink)}
+.bar{height:6px;border-radius:var(--pill);background:var(--hair);margin-top:4px;overflow:hidden}
+.bar>div{height:100%;border-radius:var(--pill);background:var(--primary)}
+.dist{display:grid;grid-template-columns:34px 1fr 28px;gap:8px;align-items:center;margin-bottom:6px}
+.dist .bar{margin:0}
+.dist>b{text-align:right}
+.chart{display:flex;align-items:flex-end;gap:3px;height:100px;margin-top:20px}
+.chart div{flex:1;min-height:3px;background:var(--hair);border-radius:3px 3px 0 0}
+.chartlbl{display:flex;gap:3px;font-size:10px;color:var(--stone);text-align:center;margin-top:4px}
+.chartlbl span{flex:1;overflow:hidden}
+.daylist{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);cursor:pointer;align-items:flex-start}
+.daylist:last-child{border:0;padding-bottom:0}
+.daylist:first-of-type{padding-top:0}
+.daylist .d{width:64px;color:var(--mute);font-size:14px}
+.daylist .e{width:62px;font-size:18px;line-height:1.5;white-space:nowrap}
+.daylist .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--body)}
+.hint{background:var(--soft);border-radius:var(--r-md);padding:12px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center;font-size:14px}
+.hint span{flex:1}
+.idea{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--hair);padding:12px 0}
+.idea:first-child{padding-top:0}
+.idea:last-child{border:0;padding-bottom:0}
+.idea p{margin:0 0 2px;white-space:pre-wrap;word-break:break-word;color:var(--body)}
+.idea small{color:var(--stone);font-size:12px}
+.x{background:none;border:0;color:var(--stone);font-size:22px;line-height:1;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:10;background:var(--black);color:#fff;padding:10px 18px;border-radius:var(--pill);opacity:0;pointer-events:none;max-width:90%;text-align:center;font-weight:600;font-size:14px}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.mgrid:empty{display:none}
+.mgrid .m{position:relative;aspect-ratio:1;border-radius:var(--r-md);overflow:hidden;background:var(--soft)}
+.mgrid .o{position:absolute;inset:0;cursor:pointer}
+.mgrid img,.mgrid video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mgrid .del{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:16px;line-height:1;cursor:pointer;z-index:1}
+.mgrid .play{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:2px 8px;border-radius:var(--pill);pointer-events:none}
+.cal button b.mk{font-size:10px;font-weight:600;color:var(--primary);line-height:1}
+
+.cmp{display:grid;grid-template-columns:1.6fr 1fr 1fr 16px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.cmp.head{border-bottom:1px solid var(--ink);font-size:12px;font-weight:600;padding:8px 0}
+.cmp b{font-weight:600}
+.wks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px}
+.wks>div{background:var(--soft);border-radius:var(--r-md);padding:6px 2px}
+.wks .i{font-size:18px;line-height:1.3}
+.wks b{font-size:12px}
+#streakBox{margin-bottom:12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--hair);background:#fff;color:var(--ink);border-radius:var(--pill);padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--black);color:#fff;border-color:var(--black)}
+.sel{min-height:48px;border:1px solid var(--hair);border-radius:var(--r-md);padding:8px 12px;background:#fff;color:var(--ink);font:inherit}
+.rem{padding:12px 0;border-bottom:1px solid var(--hair);cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.rem:last-child{border-bottom:0}
+.rem .txt{flex:1;min-width:0}
+.rem .when{font-weight:600;color:var(--ink)}
+.rem .meta{font-size:13px;color:var(--mute);margin-top:2px}
+.rem .tag{flex:none;background:var(--primary);color:#fff;border-radius:var(--pill);padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.due{background:var(--soft);border-radius:var(--r-md);padding:12px 14px;margin-bottom:12px}
+.due div{padding:3px 0;font-weight:600}
+.rem .x{align-self:center}
+nav button{font-size:12px;padding:10px 0}
+.chip span{margin-left:4px;opacity:.7;font-size:16px;line-height:1}
+</style>
+</head>
+<body>
+<header class="top"><div>ДНЕВНИК</div></header>
+<main>
+  <!-- ДЕНЬ -->
+  <section id="tab-day"><div class="hero"><div class="in"><h1 id="dayTitle">Сегодня</h1><p class="sub">Как прошёл этот день? Можно выбрать до трёх смайликов.</p></div></div><div class="body">
+    <div class="hint" id="streakBox"><span id="streakTxt"></span></div>
+    <div class="hint" id="weekHint" hidden><span>Неделя подходит к концу. Посмотрим итоги?</span><button class="btn" id="goWeek">Итоги недели</button></div>
+    <div class="card">
+      <label for="date">Дата</label>
+      <input type="date" id="date">
+    </div>
+    <div class="card">
+      <div class="moods" id="moods" role="group" aria-label="Оценка дня"></div>
+      <p class="muted" id="moodLabel" style="text-align:center;margin:10px 0 0"></p>
+    </div>
+    <div class="card"><label>Темы дня</label>
+      <div class="chips" id="tagChips"></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="newTag" placeholder="Своя тема"><button class="btn ghost" id="addTag">Добавить</button></div>
+      <button class="btn ghost" id="tagEditBtn" style="width:100%;margin-top:10px">Изменить список тем</button></div>
+    <div class="card">
+      <label for="note">Заметка о дне</label>
+      <textarea id="note" placeholder="Что случилось, о чём думал, что запомнилось"></textarea>
+    </div>
+    <div class="card"><div class="wx" id="wx"></div></div>
+    <div class="card"><label>Фото и видео</label>
+      <input type="file" id="mediaFile" accept="image/*,video/*" multiple hidden>
+      <button class="btn ghost" id="addMedia" style="width:100%">+ Добавить фото или видео</button>
+      <div id="mediaGrid" class="mgrid"></div>
+      <p class="muted" id="mediaInfo" style="margin:10px 0 0"></p></div>
+    <button class="btn" id="save" style="width:100%">Сохранить день</button>
+  </div></section>
+
+  <!-- КАЛЕНДАРЬ -->
+  <section id="tab-cal" hidden><div class="hero"><div class="in"><h1>Календарь</h1><p class="sub">Нажмите на любой день, чтобы открыть его.</p></div></div><div class="body">
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn ghost" id="prev" aria-label="Предыдущий месяц">‹</button>
+      <strong id="monthTitle" style="text-align:center"></strong>
+      <button class="btn ghost" id="next" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div></section>
+
+  <!-- ИТОГИ -->
+  <section id="tab-sum" hidden><div class="hero"><div class="in"><h1>Итоги</h1><p class="sub">Как прошла неделя, месяц, сезон или год.</p></div></div><div class="body">
+    <div class="seg" id="seg">
+      <button data-k="week">Неделя</button><button data-k="month">Месяц</button><button data-k="season">Сезон</button><button data-k="year">Год</button>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn ghost" id="sPrev" aria-label="Назад">‹</button>
+      <strong id="sTitle" style="text-align:center"></strong>
+      <button class="btn ghost" id="sNext" aria-label="Вперёд">›</button>
+    </div>
+    <div id="wkCmp"></div>
+    <div id="sumBody"></div>
+  </div></section>
+
+  <!-- ИДЕИ -->
+  <section id="tab-dates" hidden><div class="hero"><div class="in"><h1>Важные даты</h1><p class="sub">Дни рождения, знакомства, годовщины и свои даты с напоминаниями.</p></div></div><div class="body"><div class="card"><label>Важные даты и напоминания</label>
+      <div id="dueNow"></div>
+      <div id="remList"></div>
+      <button class="btn ghost" id="remNew" style="width:100%;margin-top:10px">+ Добавить дату</button>
+      <div id="remForm" hidden style="margin-top:14px">
+        <div class="chips" style="margin-bottom:12px"><button class="chip" data-preset="День рождения">День рождения</button><button class="chip" data-preset="Знакомство">Знакомство</button><button class="chip" data-preset="Годовщина">Годовщина</button></div>
+        <input type="text" id="remTitle" placeholder="Название, например «Мама»">
+        <div class="row" style="margin-top:8px"><input type="date" id="remDate"><select id="remRepeat" class="sel"><option value="yearly">каждый год</option><option value="once">один раз</option></select></div>
+        <p class="muted" style="margin:14px 0 8px">Напоминать за (дней до даты):</p>
+        <div class="chips"><button class="chip" data-b="30">30</button><button class="chip" data-b="14">14</button><button class="chip" data-b="7">7</button><button class="chip" data-b="3">3</button><button class="chip" data-b="1">1</button></div>
+        <div class="row" style="margin-top:10px"><span class="muted" style="flex:none">Каждый день за</span><select id="remDaily" class="sel"><option value="0">не нужно</option><option value="3">3</option><option value="7">7</option><option value="14">14</option></select><span class="muted" style="flex:none">дн. до даты</span></div>
+        <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px;font-size:15px"><input type="checkbox" id="remDayOf" checked style="width:18px;height:18px"> в сам день</label>
+        <input type="text" id="remCustom" placeholder="Свои дни, например 60, 21" style="margin-top:10px">
+        <div class="row" style="margin-top:14px"><button class="btn ghost" id="remCancel">Отмена</button><button class="btn" id="remSave">Сохранить</button></div>
+      </div>
+      <button class="btn ghost" id="notifOn" style="width:100%;margin-top:12px">Включить уведомления</button>
+      <p class="muted" id="notifInfo" style="margin:8px 0 0"></p></div>
+</div></section>
+  <section id="tab-ideas" hidden><div class="hero"><div class="in"><h1>Идеи</h1><p class="sub">Всё, что пришло в голову, хранится здесь.</p></div></div><div class="body">
+    <div class="card">
+      <textarea id="ideaText" style="min-height:70px" placeholder="Новая идея"></textarea>
+      <button class="btn" id="addIdea" style="margin-top:8px">Добавить идею</button>
+    </div>
+    <input type="text" id="ideaSearch" placeholder="Поиск по идеям" style="margin-bottom:12px">
+    <div class="card" id="ideas"></div>
+  </div></section>
+
+  <!-- ЕЩЁ -->
+  <section id="tab-more" hidden><div class="hero"><div class="in"><h1>Настройки</h1><p class="sub">Город для погоды и резервные копии.</p></div></div><div class="body">
+    <div class="card">
+      <label for="city">Город (или координаты вида 34.48, 133.36)</label>
+      <div class="row">
+        <input type="text" id="city" placeholder="Например, Фукуяма">
+        <button class="btn" id="setCity">Найти</button>
+      </div>
+      <p class="muted" id="cityInfo" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <label>Резервная копия</label>
+      <div class="row">
+        <button class="btn ghost" id="export">Скачать данные</button>
+        <button class="btn ghost" id="importBtn">Загрузить данные</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </div></section>
+</main>
+
+<nav role="tablist">
+  <button role="tab" data-tab="day" aria-selected="true">День</button>
+  <button role="tab" data-tab="cal" aria-selected="false">Календарь</button>
+  <button role="tab" data-tab="sum" aria-selected="false">Итоги</button>
+  <button role="tab" data-tab="ideas" aria-selected="false">Идеи</button>
+  <button role="tab" data-tab="dates" aria-selected="false">Даты</button>
+  <button role="tab" data-tab="more" aria-selected="false">Настройки</button>
+</nav>
+<div id="viewer" hidden style="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px"><button id="vclose" aria-label="Закрыть" style="position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;font-size:22px;cursor:pointer">×</button><div id="vbody" style="max-width:100%;max-height:100%;display:flex"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const MOODS=[{e:'😢',t:'Очень плохо'},{e:'🙁',t:'Плохо'},{e:'😐',t:'Нейтрально'},{e:'🙂',t:'Хорошо'},{e:'😄',t:'Отлично'}];
+const MAXM=3, KEY='diary-v1';
+let db={entries:{},ideas:[],city:null};
+try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
+// миграция старых записей (одна оценка -> список)
+for(const k in db.entries){const e=db.entries[k];if(!e.moods){e.moods=e.mood?[e.mood]:[];delete e.mood}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Не удалось сохранить')}}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const todayIso=()=>iso(new Date());
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+const fmtFull=d=>parse(d).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtShort=d=>parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const avgOf=e=>e.moods&&e.moods.length?e.moods.reduce((a,b)=>a+b,0)/e.moods.length:null;
+const emojis=e=>(e.moods||[]).map(v=>MOODS[v-1].e).join('');
+
+/* ---------- Вкладки ---------- */
+function showTab(t){
+  for(const n of ['day','cal','sum','ideas','dates','more'])$('tab-'+n).hidden=n!==t;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  if(t==='cal')renderCal();if(t==='sum')renderSummary();if(t==='ideas')renderIdeas();if(t==='more')renderCity();if(t==='dates'){renderRem();checkReminders()}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* ---------- Погода (Open-Meteo, без ключа) ---------- */
+function wxInfo(code){
+  if(code===0)return{i:'☀️',t:'Солнечно',k:'sun'};
+  if(code<=2)return{i:'🌤️',t:'Переменная облачность',k:'sun'};
+  if(code===3)return{i:'☁️',t:'Пасмурно',k:'cloud'};
+  if(code<=48)return{i:'🌫️',t:'Туман',k:'cloud'};
+  if(code<=67||(code>=80&&code<=82))return{i:'🌧️',t:'Дождь',k:'rain'};
+  if(code<=77||code===85||code===86)return{i:'❄️',t:'Снег',k:'snow'};
+  return{i:'⛈️',t:'Гроза',k:'rain'};
+}
+const KIND={sun:'☀️ Солнечные',cloud:'☁️ Пасмурные',rain:'🌧️ Дождливые',snow:'❄️ Снежные'};
+async function getJSON(url){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(url,{signal:ctl.signal});
+    if(!r.ok)throw new Error('Сервер ответил '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t)}
+}
+function netHint(e){
+  const why=e.name==='AbortError'?'время ожидания истекло':(e.message||'неизвестная ошибка');
+  const sandbox=(location.protocol==='blob:'||location.hostname.endsWith('claude.ai')||location.hostname.endsWith('claudeusercontent.com'))
+    ?' Страница открыта внутри Claude, где внешние запросы заблокированы: скачайте файл и откройте его в браузере или на своём сервере.':'';
+  return `Нет связи с сервисом погоды (${why}).${sandbox}`;
+}
+function storeWx(j){
+  const d=j.daily;if(!d||!d.time)return;
+  const h=j.hourly||{};
+  db.weather=db.weather||{};
+  d.time.forEach((date,i)=>{
+    if(d.temperature_2m_max[i]==null)return;
+    const ps=(h.time||[]).map((t,k)=>t.startsWith(date)?h.surface_pressure[k]:null).filter(v=>v!=null);
+    const pres=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null;
+    const sr=d.sunrise&&d.sunrise[i],ss=d.sunset&&d.sunset[i];
+    const dl=sr&&ss?(new Date(ss)-new Date(sr))/36e5:null;
+    const mx=d.temperature_2m_max[i],mn=d.temperature_2m_min[i];
+    db.weather[date]={code:d.weather_code[i],max:mx,min:mn,tavg:(mx+mn)/2,
+      sun:d.sunshine_duration?d.sunshine_duration[i]/3600:null,pres,dl,city:db.city.name,t:Date.now()};
+  });
+}
+async function fetchWeather(date){
+  if(!db.city)return null;
+  const {lat,lon}=db.city;
+  const ago=(new Date(todayIso())-parse(date))/864e5;
+  const base=ago>14?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast';
+  const j=await getJSON(`${base}?latitude=${lat}&longitude=${lon}&start_date=${date}&end_date=${date}&timezone=auto&daily=weather_code,temperature_2m_max,temperature_2m_min,sunshine_duration,sunrise,sunset&hourly=surface_pressure`);
+  storeWx(j);persist();
+  return db.weather[date]||null;
+}
+// Сохраняет погоду за последние 14 дней и сегодня. Вызывается при каждом открытии приложения.
+async function syncWeather(force){
+  if(!db.city)return;
+  if(!force&&Date.now()-(db.wxSync||0)<3*36e5)return;
+  try{
+    const {lat,lon}=db.city;
+    const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&past_days=14&forecast_days=1&timezone=auto&daily=weather_code,temperature_2m_max,temperature_2m_min,sunshine_duration,sunrise,sunset&hourly=surface_pressure`);
+    storeWx(j);db.wxSync=Date.now();persist();
+    if(cur.date&&!cur.wx&&db.weather[cur.date]){cur.wx=db.weather[cur.date];$('wx').innerHTML=wxHtml(cur.wx)}
+    if(force)toast('Погода обновлена');
+  }catch(e){if(force)toast(netHint(e))}
+}
+function wxHtml(w){
+  const i=wxInfo(w.code);
+  const ex=[w.sun!=null?`${w.sun.toFixed(1)} ч солнца`:'',w.pres!=null?`${Math.round(w.pres)} гПа`:'',w.dl!=null?`день ${w.dl.toFixed(1)} ч`:''].filter(Boolean).join(' · ');
+  return `<span class="ico">${i.i}</span><div><b>${Math.round(w.min)}…${Math.round(w.max)} °C</b><div>${i.t}, ${esc(w.city)}</div><div class="muted">${ex}</div></div>`;
+}
+
+/* ---------- День ---------- */
+let cur={date:todayIso(),moods:[],wx:null};
+function renderMoods(){
+  $('moods').innerHTML=MOODS.map((m,i)=>`<button class="mood" data-v="${i+1}" aria-pressed="${cur.moods.includes(i+1)}" aria-label="${i+1}: ${m.t}">${m.e}</button>`).join('');
+  $('moods').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const v=+b.dataset.v,i=cur.moods.indexOf(v);
+    if(i>=0)cur.moods.splice(i,1);
+    else if(cur.moods.length>=MAXM){toast('Не больше трёх смайликов');return}
+    else cur.moods.push(v);
+    cur.moods.sort();renderMoods();
+  });
+  $('moodLabel').textContent=cur.moods.length?cur.moods.map(v=>`${MOODS[v-1].e} ${MOODS[v-1].t}`).join(' + '):'Выберите оценку';
+}
+async function openDay(date){
+  cur={date,moods:[],wx:null,tags:[]};
+  const e=db.entries[date];
+  if(e){cur.moods=[...e.moods];cur.wx=e.wx||null;cur.tags=[...(e.tags||[])]}
+  $('date').value=date;
+  $('note').value=e?e.note||'':'';
+  $('dayTitle').textContent=date===todayIso()?'Сегодня':fmtFull(date);
+  const wd=new Date().getDay();$('weekHint').hidden=!(wd===0||wd===6);
+  renderMoods();
+  loadMedia(date);
+  renderStreak();
+  renderTags();
+  const box=$('wx');
+  cur.wx=(db.weather&&db.weather[date])||cur.wx;
+  if(cur.wx){box.innerHTML=wxHtml(cur.wx);return}
+  if(!db.city){box.innerHTML='<span class="muted">Укажите город во вкладке «Ещё», чтобы подтянуть погоду.</span>';return}
+  box.innerHTML='<span class="muted">Загружаю погоду…</span>';
+  try{
+    const w=await fetchWeather(date);
+    if(cur.date!==date)return;
+    cur.wx=w;
+    box.innerHTML=w?wxHtml(w):'<span class="muted">Для этой даты погоды пока нет.</span>';
+  }catch(err){if(cur.date===date)box.innerHTML=`<span class="muted">${esc(netHint(err))}</span>`}
+}
+$('date').onchange=e=>e.target.value&&openDay(e.target.value);
+$('goWeek').onclick=()=>{sum.kind='week';sum.off=0;showTab('sum')};
+$('save').onclick=()=>{
+  if(!cur.moods.length&&!$('note').value.trim()){toast('Выберите смайлик или напишите заметку');return}
+  db.entries[cur.date]={moods:[...cur.moods],tags:[...cur.tags],note:$('note').value.trim(),wx:cur.wx,saved:Date.now()};
+  persist();renderStreak();toast('День сохранён');
+};
+
+/* ---------- Календарь ---------- */
+let view=new Date();view.setDate(1);
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $('monthTitle').textContent=view.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="h">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<button class="empty" tabindex="-1" aria-hidden="true"></button>';
+  for(let d=1;d<=days;d++){
+    const k=`${y}-${pad(m+1)}-${pad(d)}`,e=db.entries[k];
+    const em=e?emojis(e):'';
+    h+=`<button data-d="${k}" class="${k===todayIso()?'today':''}"><i class="${em.length>2?'m':''}">${em||(e&&e.note?'•':'')}</i>${d}${mmark(k)}</button>`;
+  }
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{showTab('day');openDay(b.dataset.d)});
+}
+
+/* ---------- Итоги ---------- */
+const sum={kind:'week',off:0};
+const SEASONS={11:['Зима','❄️'],2:['Весна','🌸'],5:['Лето','☀️'],8:['Осень','🍂']};
+const MONTHS_S=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+function getRange(){
+  const now=new Date();let s,e,title,buckets;
+  if(sum.kind==='week'){
+    s=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)+7*sum.off);
+    e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);
+    title=`${fmtShort(iso(s))} — ${fmtShort(iso(e))}`;
+  }else if(sum.kind==='month'){
+    s=new Date(now.getFullYear(),now.getMonth()+sum.off,1);
+    e=new Date(s.getFullYear(),s.getMonth()+1,0);
+    title=s.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  }else if(sum.kind==='season'){
+    const M=now.getFullYear()*12+now.getMonth();
+    const start=M-((M+1)%3)+3*sum.off;
+    s=new Date(Math.floor(start/12),start%12,1);
+    e=new Date(Math.floor(start/12),start%12+3,0);
+    const [name,ic]=SEASONS[start%12];
+    title=`${ic} ${name} ${start%12===11?s.getFullYear()+'/'+String(s.getFullYear()+1).slice(2):s.getFullYear()}`;
+  }else{
+    const y=now.getFullYear()+sum.off;
+    s=new Date(y,0,1);e=new Date(y,11,31);title=String(y);
+  }
+  const days=[];for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1))days.push(iso(d));
+  return{s,e,title,days};
+}
+function distHtml(list){
+  const cnt=[0,0,0,0,0];list.forEach(e=>e.moods.forEach(v=>cnt[v-1]++));
+  const mx=Math.max(...cnt,1);
+  return cnt.map((c,i)=>`<div class="dist"><span style="font-size:22px">${MOODS[i].e}</span><div class="bar"><div style="width:${c/mx*100}%"></div></div><b>${c}</b></div>`).reverse().join('');
+}
+function chartHtml(r){
+  let vals,labels;
+  if(sum.kind==='year'){
+    vals=[...Array(12)].map((_,m)=>{
+      const a=r.days.filter(d=>+d.slice(5,7)===m+1).map(d=>db.entries[d]).filter(e=>e&&avgOf(e)!=null).map(avgOf);
+      return a.length?a.reduce((x,y)=>x+y,0)/a.length:null});
+    labels=MONTHS_S;
+  }else{
+    vals=r.days.map(d=>{const e=db.entries[d];return e?avgOf(e):null});
+    labels=r.days.map(d=>sum.kind==='week'?['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][r.days.indexOf(d)]:(+d.slice(8)%5===1?+d.slice(8):''));
+  }
+  const bars=vals.map(v=>`<div style="${v!=null?`height:${v/5*100}%;background:var(--primary)`:'height:3px'}" title="${v!=null?v.toFixed(1):'нет записи'}"></div>`).join('');
+  return `<div class="chart" aria-hidden="true">${bars}</div><div class="chartlbl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+}
+function renderSummary(){
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sum.kind));
+  const r=getRange();$('sTitle').textContent=r.title;
+  $('wkCmp').innerHTML=sum.kind==='week'?weekCmpHtml():'';
+  const mc=r.days.reduce((a,d)=>{const m=db.media&&db.media[d];if(m){a.p+=m.p;a.v+=m.v}return a},{p:0,v:0});
+  const list=r.days.map(d=>({d,...db.entries[d]})).filter(e=>e.moods);
+  const rated=list.filter(e=>e.moods.length);
+  const body=$('sumBody');
+  if(!list.length){body.innerHTML='<div class="card"><p class="muted" style="margin:0">За этот период записей нет. Заполните дни, и здесь появятся итоги.</p></div>';return}
+  const av=rated.length?rated.reduce((s,e)=>s+avgOf(e),0)/rated.length:null;
+  let best=null,worst=null;
+  rated.forEach(e=>{if(!best||avgOf(e)>avgOf(best))best=e;if(!worst||avgOf(e)<avgOf(worst))worst=e});
+  const wx=r.days.map(d=>db.weather&&db.weather[d]?{d,wx:db.weather[d]}:null).filter(Boolean);
+  const avT=wx.length?wx.reduce((s,e)=>s+(e.wx.max+e.wx.min)/2,0)/wx.length:null;
+  const tmax=wx.length?Math.max(...wx.map(e=>e.wx.max)):null,tmin=wx.length?Math.min(...wx.map(e=>e.wx.min)):null;
+  const kinds={};wx.forEach(e=>{const k=wxInfo(e.wx.code).k;kinds[k]=(kinds[k]||0)+1});
+  const byWx={};rated.filter(e=>db.weather&&db.weather[e.d]).forEach(e=>{const k=wxInfo(db.weather[e.d].code).k;(byWx[k]=byWx[k]||[]).push(avgOf(e))});
+  let h=`<div class="card"><div class="stats">
+    <div class="stat"><b>${list.length} из ${r.days.length}</b>дней с записью</div>
+    <div class="stat"><b>${mc.p} · ${mc.v}</b>фото · видео</div>
+    <div class="stat"><b>${av?MOODS[Math.round(av)-1].e+' '+av.toFixed(1):'—'}</b>средняя оценка</div>
+    <div class="stat"><b>${best?MOODS[Math.round(avgOf(best))-1].e+' '+fmtShort(best.d):'—'}</b>лучший день</div>
+    <div class="stat"><b>${worst&&worst!==best?MOODS[Math.round(avgOf(worst))-1].e+' '+fmtShort(worst.d):'—'}</b>самый трудный день</div></div>
+    ${chartHtml(r)}</div>
+    <div class="card"><label>Какие смайлики выбирали</label>${distHtml(rated)}</div>`;
+  if(sum.kind==='year'){
+    const ss=[['Зима',[11,0,1]],['Весна',[2,3,4]],['Лето',[5,6,7]],['Осень',[8,9,10]]].map(([n,ms])=>{
+      const a=rated.filter(e=>ms.includes(parse(e.d).getMonth())).map(avgOf);
+      return a.length?`<div class="dist" style="grid-template-columns:70px 1fr 34px"><span>${n}</span><div class="bar"><div style="width:${(a.reduce((x,y)=>x+y,0)/a.length)/5*100}%"></div></div><b>${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)}</b></div>`:''}).join('');
+    if(ss)h+=`<div class="card"><label>Настроение по сезонам</label>${ss}</div>`;
+  }
+  if(wx.length){
+    h+=`<div class="card"><label>Погода за период</label><div class="stats">
+      <div class="stat"><b>${Math.round(avT)} °C</b>средняя температура</div>
+      <div class="stat"><b>${Math.round(tmin)}…${Math.round(tmax)} °C</b>самый холодный и тёплый</div></div>
+      <p class="muted" style="margin:12px 0 0">${Object.keys(kinds).map(k=>`${KIND[k]}: ${kinds[k]}`).join(' · ')}</p>`;
+    const ks=Object.keys(byWx);
+    if(ks.length)h+='<label style="margin-top:14px">Настроение по погоде</label>'+ks.map(k=>{
+      const a=byWx[k].reduce((x,y)=>x+y,0)/byWx[k].length;
+      return `<div class="dist" style="grid-template-columns:120px 1fr 30px"><span>${KIND[k]}</span><div class="bar"><div style="width:${a/5*100}%"></div></div><b>${a.toFixed(1)}</b></div>`}).join('');
+    h+='</div>';
+  }
+  if(sum.kind==='week'||sum.kind==='month'){
+    h+='<div class="card"><label>Дни периода</label>'+list.map(e=>`<div class="daylist" data-d="${e.d}"><span class="d">${parse(e.d).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'})}</span><span class="e">${emojis(e)||'•'}</span><span class="n">${esc(e.note||'')}</span></div>`).join('')+'</div>';
+  }
+  h+=tagStatsHtml(r);
+  body.innerHTML=h;
+  body.querySelectorAll('.daylist').forEach(x=>x.onclick=()=>{showTab('day');openDay(x.dataset.d)});
+}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{sum.kind=b.dataset.k;sum.off=0;renderSummary()});
+$('sPrev').onclick=()=>{sum.off--;renderSummary()};
+$('sNext').onclick=()=>{sum.off++;renderSummary()};
+
+/* ---------- Идеи ---------- */
+function renderIdeas(){
+  const q=$('ideaSearch').value.toLowerCase();
+  const items=db.ideas.filter(i=>i.text.toLowerCase().includes(q));
+  $('ideas').innerHTML=items.length?items.map(i=>`<div class="idea"><div style="flex:1"><p>${esc(i.text)}</p><small>${new Date(i.t).toLocaleDateString('ru-RU')}</small></div><button class="x" data-id="${i.t}" aria-label="Удалить идею">×</button></div>`).join(''):'<p class="muted" style="margin:0">Пока пусто. Запишите первую идею выше.</p>';
+  $('ideas').querySelectorAll('.x').forEach(b=>b.onclick=()=>{
+    if(!confirm('Удалить эту идею?'))return;
+    db.ideas=db.ideas.filter(i=>String(i.t)!==b.dataset.id);persist();renderIdeas()});
+}
+$('addIdea').onclick=()=>{
+  const t=$('ideaText').value.trim();if(!t)return;
+  db.ideas.unshift({text:t,t:Date.now()});persist();$('ideaText').value='';renderIdeas();toast('Идея добавлена');
+};
+$('ideaSearch').oninput=renderIdeas;
+
+/* ---------- Город и данные ---------- */
+function renderCity(){
+  $('city').value=db.city?db.city.name:'';
+  $('cityInfo').textContent=db.city?`Сейчас: ${db.city.name}${db.city.country?', '+db.city.country:''}`:'Город не выбран';
+}
+$('setCity').onclick=async()=>{
+  const q=$('city').value.trim();if(!q)return;
+  const m=q.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+  if(m){db.city={name:`${m[1]}, ${m[2]}`,country:'',lat:+m[1],lon:+m[2]};persist();renderCity();toast('Координаты сохранены');syncWeather(true);return}
+  $('cityInfo').textContent='Ищу…';
+  try{
+    const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=ru`);
+    if(!j.results||!j.results.length){$('cityInfo').textContent='Город не найден. Попробуйте написать иначе или введите координаты.';return}
+    const c=j.results[0];
+    db.city={name:c.name,country:c.country||'',lat:c.latitude,lon:c.longitude};
+    persist();renderCity();toast('Город сохранён');syncWeather(true);
+  }catch(e){$('cityInfo').textContent=netHint(e)+' Можно ввести координаты вручную, например 34.48, 133.36.'}
+};
+$('export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));
+  a.download=`diary-${todayIso()}.json`;a.click();
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!d.entries)throw 0;
+    db=Object.assign({entries:{},ideas:[],city:null},d);
+    for(const k in db.entries){const x=db.entries[k];if(!x.moods){x.moods=x.mood?[x.mood]:[];delete x.mood}}
+    persist();renderCity();openDay(todayIso());toast('Данные загружены');
+  }catch(err){toast('Файл не подходит')}
+};
+
+/* ---------- PWA: манифест прямо из кода ---------- */
+(function(){
+  const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#000"/><circle cx="420" cy="92" r="40" fill="#494fdf"/><text x="256" y="350" font-size="300" text-anchor="middle">🙂</text></svg>');
+  const m={name:'Дневник дня',short_name:'Дневник',start_url:'.',display:'standalone',background_color:'#000000',theme_color:'#000000',
+    icons:[{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'any'}]};
+  const l=document.createElement('link');l.rel='manifest';
+  l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+  document.head.appendChild(l);
+  const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href=icon;document.head.appendChild(ai);
+})();
+
+/* ---------- Фото и видео (IndexedDB: файлы не помещаются в localStorage) ---------- */
+const MDB=(function(){
+  let dbp=null;
+  function open(){
+    if(!dbp)dbp=new Promise((res,rej)=>{
+      const r=indexedDB.open('diary-media',1);
+      r.onupgradeneeded=()=>{const st=r.result.createObjectStore('m',{keyPath:'id'});st.createIndex('date','date')};
+      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+    });
+    return dbp;
+  }
+  async function run(mode,fn){
+    const d=await open();
+    return new Promise((res,rej)=>{
+      const t=d.transaction('m',mode);const req=fn(t.objectStore('m'));
+      t.oncomplete=()=>res(req.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);
+    });
+  }
+  return{
+    put:rec=>run('readwrite',s=>s.put(rec)),
+    del:id=>run('readwrite',s=>s.delete(id)),
+    byDate:date=>run('readonly',s=>s.index('date').getAll(date))
+  };
+})();
+
+let mediaURLs=[];
+function bumpMedia(d,type,delta){
+  db.media=db.media||{};
+  const m=db.media[d]||{p:0,v:0};
+  if(type==='v')m.v=Math.max(0,m.v+delta);else m.p=Math.max(0,m.p+delta);
+  if(m.p+m.v===0)delete db.media[d];else db.media[d]=m;
+}
+function mmark(k){
+  const m=db.media&&db.media[k];if(!m)return'';
+  return `<b class="mk">${m.p?'📷'+m.p:''}${m.p&&m.v?' ':''}${m.v?'🎬'+m.v:''}</b>`;
+}
+async function loadMedia(date){
+  let list=[];
+  try{list=await MDB.byDate(date)}catch(e){}
+  if(cur.date!==date)return;
+  mediaURLs.forEach(u=>URL.revokeObjectURL(u));mediaURLs=[];
+  list.sort((a,b)=>a.t-b.t);
+  $('mediaGrid').innerHTML=list.map(m=>{
+    const u=URL.createObjectURL(m.blob);mediaURLs.push(u);
+    const inner=m.type==='v'
+      ?`<video src="${u}" muted playsinline preload="metadata"></video><span class="play">▶ видео</span>`
+      :`<img src="${u}" alt="">`;
+    return `<div class="m"><div class="o" data-u="${u}" data-t="${m.type}">${inner}</div><button class="del" data-id="${m.id}" data-t="${m.type}" aria-label="Удалить">×</button></div>`;
+  }).join('');
+  const c=db.media&&db.media[date]||{p:0,v:0};
+  $('mediaInfo').textContent=(c.p+c.v)?`Фото: ${c.p}, видео: ${c.v}. Файлы хранятся в этом браузере.`:'Пока ничего не добавлено. Можно сколько угодно фото и видео.';
+}
+$('addMedia').onclick=()=>$('mediaFile').click();
+$('mediaFile').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length)return;
+  const d=cur.date;let n=0;
+  toast('Сохраняю…');
+  for(const f of files){
+    if(!/^(image|video)\//.test(f.type))continue;
+    const type=f.type.startsWith('video')?'v':'p';
+    try{
+      await MDB.put({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:d,type,blob:f,name:f.name,t:Date.now()});
+      bumpMedia(d,type,1);n++;
+    }catch(err){toast('Не удалось сохранить '+f.name)}
+  }
+  persist();
+  toast(n?`Добавлено: ${n}`:'Это не фото и не видео');
+  loadMedia(d);
+};
+$('mediaGrid').onclick=async e=>{
+  const del=e.target.closest('.del'),op=e.target.closest('.o');
+  if(del){
+    if(!confirm('Удалить этот файл?'))return;
+    const d=cur.date;
+    await MDB.del(del.dataset.id);
+    bumpMedia(d,del.dataset.t,-1);
+    persist();loadMedia(d);toast('Удалено');
+  }else if(op){
+    $('vbody').innerHTML=op.dataset.t==='v'
+      ?`<video src="${op.dataset.u}" controls autoplay playsinline style="max-width:100%;max-height:100%"></video>`
+      :`<img src="${op.dataset.u}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`;
+    $('viewer').hidden=false;
+  }
+};
+function closeViewer(){$('vbody').innerHTML='';$('viewer').hidden=true}
+$('vclose').onclick=closeViewer;
+$('viewer').onclick=e=>{if(e.target.id==='viewer')closeViewer()};
+
+/* ---------- Серия дней ---------- */
+function renderStreak(){
+  const has=k=>{const e=db.entries[k];return !!(e&&((e.moods&&e.moods.length)||(e.note&&e.note.trim())))};
+  const d=new Date();if(!has(iso(d)))d.setDate(d.getDate()-1);
+  let n=0;while(has(iso(d))){n++;d.setDate(d.getDate()-1)}
+  $('streakTxt').textContent=n?`Серия: ${n} дн. подряд`:'Серия начнётся, как только заполнишь день';
+}
+/* ---------- Сравнение недель ---------- */
+function periodWx(days){
+  const w=days.map(d=>db.weather&&db.weather[d]).filter(Boolean);
+  if(!w.length)return null;
+  const avg=f=>{const v=w.map(f).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const k=x=>wxInfo(x.code).k;
+  return{tavg:avg(x=>x.tavg),sun:avg(x=>x.sun),pres:avg(x=>x.pres),dl:avg(x=>x.dl),
+    sunny:w.filter(x=>k(x)==='sun').length,wet:w.filter(x=>k(x)==='rain'||k(x)==='snow').length};
+}
+function periodMood(days){
+  const v=days.map(d=>db.entries[d]).filter(e=>e&&e.moods&&e.moods.length).map(avgOf);
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+}
+function weekCmpHtml(){
+  const off=sum.off;
+  const cur0=getRange();sum.off=off-1;const prev=getRange();sum.off=off;
+  const a=periodWx(cur0.days),b=periodWx(prev.days);
+  const ma=periodMood(cur0.days),mb=periodMood(prev.days);
+  if(!a&&!b&&ma==null&&mb==null)return '<div class="card"><p class="muted" style="margin:0">Сравнение появится, когда накопятся данные о погоде и записях за эту и прошлую неделю.</p></div>';
+  const strip=days=>`<div class="wks">${days.map(d=>{const w=db.weather&&db.weather[d];const dn=parse(d).toLocaleDateString('ru-RU',{weekday:'short'});return `<div><div class="muted">${dn}</div><div class="i">${w?wxInfo(w.code).i:'·'}</div><b>${w?Math.round(w.max)+'°':'—'}</b></div>`}).join('')}</div>`;
+  const fmt=(x,fn)=>x==null?'—':fn(x);
+  const arrow=(x,y)=>(x==null||y==null||x===y)?'':(x>y?'▲':'▼');
+  const row=(name,x,y,fn)=>`<div class="cmp"><span class="muted">${name}</span><b>${fmt(x,fn)}</b><span class="muted">${fmt(y,fn)}</span><span>${arrow(x,y)}</span></div>`;
+  const rows=[
+    row('Средняя температура',a&&a.tavg,b&&b.tavg,v=>Math.round(v)+' °C'),
+    row('Солнечных дней',a&&a.sunny,b&&b.sunny,v=>v),
+    row('Дождь и снег, дней',a&&a.wet,b&&b.wet,v=>v),
+    row('Солнца в день',a&&a.sun,b&&b.sun,v=>v.toFixed(1)+' ч'),
+    row('Давление',a&&a.pres,b&&b.pres,v=>Math.round(v)+' гПа'),
+    row('Длина дня',a&&a.dl,b&&b.dl,v=>v.toFixed(1)+' ч'),
+    row('Среднее настроение',ma,mb,v=>v.toFixed(1))
+  ].join('');
+  return `<div class="card"><label>Эта неделя и прошлая</label>
+    ${strip(cur0.days)}<div style="height:10px"></div>${strip(prev.days)}
+    <div class="cmp head" style="margin-top:12px"><span></span><span class="muted">Эта</span><span class="muted">Прошлая</span><span></span></div>${rows}</div>`;
+}
+/* ---------- Автосохранение погоды при открытии ---------- */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWeather()});
+
+/* ---------- Темы дня ---------- */
+db.tagList=db.tagList||['Жизнь','Работа','Путешествие'];
+db.reminders=db.reminders||[];
+function renderTags(){
+  $('tagChips').innerHTML=db.tagList.map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${cur.tags.includes(t)}">${esc(t)}</button>`).join('');
+}
+$('tagChips').onclick=e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  const t=b.dataset.t;
+  cur.tags=cur.tags.includes(t)?cur.tags.filter(x=>x!==t):[...cur.tags,t];
+  renderTags();
+};
+$('addTag').onclick=()=>{
+  const t=$('newTag').value.trim();if(!t)return;
+  if(!db.tagList.includes(t)){db.tagList.push(t);persist()}
+  if(!cur.tags.includes(t))cur.tags.push(t);
+  $('newTag').value='';renderTags();
+};
+function tagStatsHtml(r){
+  const rows=db.tagList.map(t=>{
+    const ds=r.days.filter(d=>db.entries[d]&&(db.entries[d].tags||[]).includes(t));
+    const ms=ds.map(d=>avgOf(db.entries[d])).filter(v=>v!=null);
+    return{t,n:ds.length,avg:ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null};
+  }).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  if(!rows.length)return'';
+  return `<div class="card"><label>По темам</label>${rows.map(x=>`<div class="cmp" style="grid-template-columns:1.6fr 1fr 1fr"><span>${esc(x.t)}</span><span class="muted">${x.n} дн.</span><b>${x.avg!=null?x.avg.toFixed(1):'—'}</b></div>`).join('')}<p class="muted" style="margin:10px 0 0">Среднее настроение в дни с этой темой.</p></div>`;
+}
+
+/* ---------- Важные даты ---------- */
+function nextOcc(r){
+  const t=parse(todayIso());let d=parse(r.date);
+  if(r.repeat==='yearly'){
+    d=new Date(t.getFullYear(),d.getMonth(),d.getDate());
+    if(d<t)d=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
+  }
+  return d;
+}
+function daysTo(r){
+  if(!r.date)return null;
+  const t=parse(todayIso());const d=nextOcc(r);
+  const n=Math.round((d-t)/864e5);
+  return r.repeat==='once'&&n<0?null:n;
+}
+function isDue(r,D){
+  const a=r.alerts||{};
+  if(D===0)return !!a.dayOf||(a.before||[]).includes(0);
+  if((a.before||[]).includes(D))return true;
+  if(a.daily&&D>0&&D<=a.daily)return true;
+  return false;
+}
+function alertText(r){
+  const a=r.alerts||{};const parts=[];
+  if((a.before||[]).length)parts.push('за '+[...a.before].sort((x,y)=>y-x).join(', ')+' дн.');
+  if(a.daily)parts.push('каждый день за '+a.daily+' дн.');
+  if(a.dayOf)parts.push('в сам день');
+  return parts.join(' · ')||'без уведомлений';
+}
+function renderRem(){
+  const list=db.reminders.map(r=>({r,D:daysTo(r)})).sort((x,y)=>(x.D==null)-(y.D==null)||(x.D||0)-(y.D||0));
+  $('remList').innerHTML=list.length?list.map(({r,D})=>`<div class="rem" data-id="${r.id}">
+    <div class="txt"><div class="when">${esc(r.title)}</div>
+    <div class="meta">${r.date?parse(r.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:r.repeat==='yearly'?undefined:'numeric'}):'дата не указана'}${D!=null?' · '+(D===0?'сегодня':'через '+D+' дн.'):''}</div>
+    <div class="meta">${esc(alertText(r))}</div></div>
+    <button class="x" data-del="${r.id}" aria-label="Удалить">×</button></div>`).join('')
+    :'<p class="muted" style="margin:0">Пока нет важных дат. Добавь день рождения, знакомство или годовщину.</p>';
+}
+function checkReminders(){
+  const items=db.reminders.map(r=>({r,D:daysTo(r)})).filter(x=>x.D!=null&&isDue(x.r,x.D));
+  $('dueNow').innerHTML=items.length?`<div class="due">${items.map(({r,D})=>`<div>${esc(r.title)}: ${D===0?'сегодня':'через '+D+' дн.'}</div>`).join('')}</div>`:'';
+  db.notified=db.notified||{};
+  const today=todayIso();
+  for(const k in db.notified)if(!k.endsWith('|'+today))delete db.notified[k];
+  let changed=false;
+  if('Notification' in window&&Notification.permission==='granted'){
+    for(const {r,D} of items){
+      const key=`${r.id}|${D}|${today}`;
+      if(db.notified[key])continue;
+      try{new Notification(r.title,{body:D===0?'Сегодня':'Через '+D+' дн.'})}catch(e){}
+      db.notified[key]=1;changed=true;
+    }
+  }
+  if(changed||true)persist();
+}
+function setNotifInfo(){
+  if(!('Notification' in window)){$('notifInfo').textContent='Этот браузер не поддерживает уведомления. Список важных дат всё равно покажет, что скоро.';$('notifOn').hidden=true;return}
+  const st=Notification.permission;
+  $('notifOn').hidden=st==='granted';
+  $('notifInfo').textContent=st==='granted'?'Уведомления включены. Пока приложение открыто или установлено на экран, они придут в срок.'
+    :st==='denied'?'Уведомления запрещены в настройках браузера.'
+    :'На iPhone сначала добавь приложение на экран «Домой» (iOS 16.4 и новее).';
+}
+$('notifOn').onclick=async()=>{await Notification.requestPermission();setNotifInfo();checkReminders()};
+
+let remEdit=null,remBefore=new Set();
+function setBefore(list){
+  remBefore=new Set(list);
+  document.querySelectorAll('#remForm [data-b]').forEach(b=>b.setAttribute('aria-pressed',remBefore.has(+b.dataset.b)));
+}
+function openRemForm(r){
+  remEdit=r?r.id:null;
+  $('remTitle').value=r?r.title:'';
+  $('remDate').value=r?r.date:'';
+  $('remRepeat').value=r?r.repeat:'yearly';
+  $('remDaily').value=String(r&&r.alerts?r.alerts.daily||0:0);
+  $('remDayOf').checked=r&&r.alerts?!!r.alerts.dayOf:true;
+  const b=r&&r.alerts?r.alerts.before||[]:[7];
+  setBefore(b.filter(x=>[30,14,7,3,1].includes(x)));
+  $('remCustom').value=r&&r.alerts?b.filter(x=>![30,14,7,3,1].includes(x)).join(', '):'';
+  $('remForm').hidden=false;$('remNew').hidden=true;
+  $('remForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeRemForm(){$('remForm').hidden=true;$('remNew').hidden=false;remEdit=null}
+$('remNew').onclick=()=>openRemForm(null);
+$('remCancel').onclick=closeRemForm;
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  $('remTitle').value=b.dataset.preset;$('remRepeat').value='yearly';
+  if(!remBefore.size)setBefore([7]);
+});
+$('remForm').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;
+  const v=+b.dataset.b;remBefore.has(v)?remBefore.delete(v):remBefore.add(v);setBefore([...remBefore]);
+};
+$('remSave').onclick=()=>{
+  const title=$('remTitle').value.trim(),date=$('remDate').value;
+  if(!title){toast('Напиши название');return}
+  if(!date){toast('Выбери дату');return}
+  const custom=$('remCustom').value.split(/[,; ]+/).map(x=>+x).filter(x=>Number.isInteger(x)&&x>=0&&x<=365);
+  const before=[...new Set([...remBefore,...custom])].sort((a,b)=>b-a);
+  const rem={id:remEdit||Date.now().toString(36),title,date,repeat:$('remRepeat').value,
+    alerts:{before,daily:+$('remDaily').value,dayOf:$('remDayOf').checked}};
+  db.reminders=remEdit?db.reminders.map(x=>x.id===remEdit?rem:x):[...db.reminders,rem];
+  persist();closeRemForm();renderRem();checkReminders();toast('Напоминание сохранено');
+};
+$('remList').onclick=e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){
+    if(!confirm('Удалить эту дату?'))return;
+    db.reminders=db.reminders.filter(x=>x.id!==del.dataset.del);
+    persist();renderRem();checkReminders();return;
+  }
+  const row=e.target.closest('.rem');if(!row)return;
+  const r=db.reminders.find(x=>x.id===row.dataset.id);if(r)openRemForm(r);
+};
+renderRem();setNotifInfo();checkReminders();
+setInterval(checkReminders,36e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
+
+/* ---------- Темы: стартовый набор и редактирование ---------- */
+let tagEdit=false;
+if(!db.tagsSeeded){
+  ['Семья','Друзья','Спорт','Здоровье','Учёба','Отдых','Финансы'].forEach(t=>{if(!db.tagList.includes(t))db.tagList.push(t)});
+  db.tagsSeeded=true;persist();
+}
+function renderTags(){
+  $('tagChips').innerHTML=db.tagList.map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${cur.tags.includes(t)}">${esc(t)}${tagEdit?`<span data-rm="${esc(t)}" aria-label="Удалить тему">×</span>`:''}</button>`).join('');
+}
+$('tagChips').onclick=e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){
+    const t=rm.dataset.rm;
+    if(!confirm(`Удалить тему «${t}»?`))return;
+    db.tagList=db.tagList.filter(x=>x!==t);cur.tags=cur.tags.filter(x=>x!==t);
+    persist();renderTags();return;
+  }
+  const b=e.target.closest('.chip');if(!b)return;
+  const t=b.dataset.t;
+  cur.tags=cur.tags.includes(t)?cur.tags.filter(x=>x!==t):[...cur.tags,t];
+  renderTags();
+};
+$('tagEditBtn').onclick=()=>{
+  tagEdit=!tagEdit;
+  $('tagEditBtn').textContent=tagEdit?'Готово':'Изменить список тем';
+  renderTags();
+};
+
+renderStreak();
+syncWeather();
+openDay(todayIso());
+</script>
+</body>
+</html>
