@@ -5,5 +5,5 @@ RUN npm install --omit=dev
 COPY src ./src
 COPY public ./public
 USER node
-EXPOSE 3000
+EXPOSE 3743
 CMD ["node", "src/server.js"]

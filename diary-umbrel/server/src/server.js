@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 
-const PORT = +(process.env.PORT || 3000);
+const PORT = +(process.env.PORT || 3743);
 const APP_SECRET = process.env.APP_SECRET || '';
 const DATABASE_URL = process.env.DATABASE_URL || '';
 const MAX_MEDIA = (+(process.env.MAX_MEDIA_MB || 1024)) * 1024 * 1024;
