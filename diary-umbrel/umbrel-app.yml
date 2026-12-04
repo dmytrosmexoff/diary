@@ -2,7 +2,7 @@ manifestVersion: 1
 id: diary-umbrel
 category: utilities
 name: Дневник дня
-version: "1.0.0"
+version: "1.0.2"
 tagline: Личный дневник с настроением, погодой и важными датами
 description: >-
   Дневник дня: до трёх смайликов за день, темы дня, фото и видео,
