@@ -2,7 +2,7 @@ manifestVersion: 1
 id: diary-umbrel
 category: utilities
 name: Дневник дня
-version: "1.0.0"
+version: "1.0.1"
 tagline: Личный дневник с настроением, погодой и важными датами
 description: >-
   Дневник дня: до трёх смайликов за день, темы дня, фото и видео,
@@ -13,7 +13,7 @@ developer: OWNER
 website: https://github.com/OWNER/diary-umbrel-store
 repo: https://github.com/OWNER/diary-umbrel-store
 support: https://github.com/OWNER/diary-umbrel-store/issues
-submitter: OWNER
+submitter: OWNER!
 submission: https://github.com/OWNER/diary-umbrel-store
 dependencies: []
 port: 3743
