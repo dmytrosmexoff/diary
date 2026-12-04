@@ -222,22 +222,19 @@ nav button{font-size:12px;padding:10px 0}
       </div>
       <p class="muted" id="cityInfo" style="margin:8px 0 0"></p>
     </div>
-    <div class="card"><label>Аккаунт</label>
-      <input type="password" id="accPass" placeholder="Текущий пароль">
-      <input type="password" id="accPass2" placeholder="Новый пароль (от 10 символов)">
-      <button class="btn ghost" id="btnPass" style="width:100%">Сменить пароль</button>
-      <input type="password" id="accBk" placeholder="Текущий пароль (для запасного)" style="margin-top:16px">
-      <input type="password" id="accBk2" placeholder="Новый запасной пароль (от 12 символов)">
-      <button class="btn ghost" id="btnBk" style="width:100%">Сменить запасной пароль</button>
+    <div class="card"><label>Запасной пароль</label>
+      <input type="password" id="accAuth" placeholder="Код из приложения или текущий запасной пароль">
+      <input type="password" id="accBk2" placeholder="Новый запасной пароль (от 12 символов)" style="margin-top:8px">
+      <button class="btn ghost" id="btnBk" style="width:100%;margin-top:8px">Сменить запасной пароль</button>
     </div>
     <div class="card"><label>2FA</label>
-      <input type="password" id="fa2Pass" placeholder="Пароль для смены 2FA">
-      <button class="btn ghost" id="btn2faStart" style="width:100%">Сменить ключ 2FA</button>
+      <input type="text" id="fa2Auth" placeholder="Код из приложения или запасной пароль">
+      <button class="btn ghost" id="btn2faStart" style="width:100%;margin-top:8px">Сменить ключ 2FA</button>
       <div id="fa2Out" hidden style="margin-top:12px">
         <p class="muted" style="margin:0 0 8px">Ключ для приложения-аутентификатора:</p>
         <div id="fa2Secret" style="word-break:break-all;font-family:monospace;background:var(--soft);padding:10px;border-radius:var(--r-md)"></div>
         <a id="fa2Link" class="btn ghost" style="display:block;text-align:center;margin:10px 0;text-decoration:none">Открыть в аутентификаторе</a>
-        <input type="text" id="fa2Code" placeholder="Код из приложения" inputmode="numeric">
+        <input type="text" id="fa2Code" placeholder="Код из нового ключа" inputmode="numeric">
         <button class="btn" id="btn2faConfirm" style="width:100%;margin-top:8px">Подтвердить</button>
       </div>
     </div>
@@ -247,9 +244,15 @@ nav button{font-size:12px;padding:10px 0}
       <button class="btn ghost" id="iconReset" style="width:100%;margin-top:10px">Вернуть стандартную</button>
       <p class="muted" style="margin:8px 0 0">Картинка обрежется до квадрата 512×512. Иконка на экране телефона обновится, если добавить приложение на экран «Домой» заново.</p>
     </div>
-    <div class="card"><label>База данных</label>
+    <div class="card"><label>База данных (MySQL)</label>
       <p class="muted" id="dbStatus" style="margin:0 0 12px">Проверяю подключение…</p>
-      <a class="btn ghost" href="/api/db/export" style="display:block;text-align:center;text-decoration:none">Экспорт всех данных (SQL)</a>
+      <input type="text" id="cHost" placeholder="Адрес MySQL-сервера">
+      <input type="text" id="cPort" placeholder="Порт" inputmode="numeric" style="margin-top:8px">
+      <input type="text" id="cUser" placeholder="Пользователь" style="margin-top:8px">
+      <input type="password" id="cPass" placeholder="Пароль (пусто — оставить прежний)" style="margin-top:8px">
+      <input type="text" id="cName" placeholder="Имя базы" style="margin-top:8px">
+      <button class="btn ghost" id="cSave" style="width:100%;margin-top:10px">Сохранить подключение</button>
+      <a class="btn ghost" href="/api/db/export" style="display:block;text-align:center;text-decoration:none;margin-top:16px">Экспорт всех данных (SQL)</a>
       <button class="btn ghost" id="btnImport" style="width:100%;margin-top:8px">Импорт из SQL</button>
       <input type="file" id="sqlFile" accept=".sql,text/plain" hidden>
     </div>
@@ -273,24 +276,19 @@ nav button{font-size:12px;padding:10px 0}
       <p class="sub" id="authSub" style="margin:6px 0 0"></p>
     </div>
     <div id="authLogin" hidden>
-      <input type="text" id="lUser" placeholder="Логин" autocomplete="username" style="margin-bottom:8px">
-      <input type="password" id="lPass" placeholder="Пароль" autocomplete="current-password" style="margin-bottom:8px">
       <input type="text" id="lCode" placeholder="Код 2FA (6 цифр)" inputmode="numeric" autocomplete="one-time-code">
       <button class="btn" id="lGo" style="width:100%;margin-top:12px">Войти</button>
-      <button class="btn ghost" id="lToBackup" style="width:100%;margin-top:8px">2FA недоступна: запасной вход</button>
+      <button class="btn ghost" id="lToBackup" style="width:100%;margin-top:8px">2FA недоступна: запасной пароль</button>
     </div>
     <div id="authBackup" hidden>
-      <input type="text" id="bUser" placeholder="Логин" autocomplete="username" style="margin-bottom:8px">
       <input type="password" id="bPass" placeholder="Запасной пароль" autocomplete="off">
       <button class="btn" id="bGo" style="width:100%;margin-top:12px">Войти</button>
-      <button class="btn ghost" id="bBack" style="width:100%;margin-top:8px">Назад ко входу с кодом</button>
+      <button class="btn ghost" id="bBack" style="width:100%;margin-top:8px">Назад ко входу по коду</button>
     </div>
     <div id="authSetup" hidden>
       <div id="setupStep1">
-        <input type="text" id="sUser" placeholder="Логин (от 3 символов)" autocomplete="username" style="margin-bottom:8px">
-        <input type="password" id="sPass" placeholder="Основной пароль (от 10 символов)" autocomplete="new-password" style="margin-bottom:8px">
-        <input type="password" id="sBk" placeholder="Запасной пароль (от 12 символов)" autocomplete="new-password">
-        <p class="muted" style="margin:10px 0 0">Запасной пароль нужен, если 2FA недоступна. Сохрани его отдельно.</p>
+        <input type="password" id="sBk" placeholder="Придумай запасной пароль (от 12 символов)" autocomplete="new-password">
+        <p class="muted" style="margin:10px 0 0">Запасной пароль нужен, если телефон с 2FA недоступен. Храни его отдельно.</p>
         <button class="btn" id="sGo" style="width:100%;margin-top:12px">Дальше</button>
       </div>
       <div id="setupStep2" hidden>
@@ -298,11 +296,21 @@ nav button{font-size:12px;padding:10px 0}
         <div id="sSecret" style="word-break:break-all;font-family:monospace;background:var(--soft);padding:10px;border-radius:var(--r-md)"></div>
         <a id="sLink" class="btn ghost" style="display:block;text-align:center;margin:10px 0;text-decoration:none">Открыть в аутентификаторе</a>
         <input type="text" id="sCode" placeholder="Код из приложения (6 цифр)" inputmode="numeric">
-        <button class="btn" id="sConfirm" style="width:100%;margin-top:12px">Подтвердить</button>
+        <button class="btn" id="sConfirm" style="width:100%;margin-top:12px">Подтвердить и войти</button>
       </div>
+    </div>
+    <div id="authDb" hidden>
+      <input type="text" id="dHost" placeholder="Адрес MySQL-сервера, например 192.168.1.10">
+      <input type="text" id="dPort" placeholder="Порт" inputmode="numeric" value="3306" style="margin-top:8px">
+      <input type="text" id="dUser" placeholder="Пользователь MySQL" style="margin-top:8px">
+      <input type="password" id="dPass" placeholder="Пароль MySQL" style="margin-top:8px">
+      <input type="text" id="dName" placeholder="Имя базы" value="diary" style="margin-top:8px">
+      <p class="muted" style="margin:10px 0 0">База должна существовать. Создать её можно командой CREATE DATABASE diary;</p>
+      <button class="btn" id="dSave" style="width:100%;margin-top:12px">Подключить</button>
     </div>
   </div>
 </div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -900,44 +908,62 @@ async function api(path,opts={}){
   return j;
 }
 function setAuthMode(mode){
-  ['authLogin','authBackup','authSetup'].forEach(id=>$(id).hidden=true);
-  if(mode==='login'){$('authLogin').hidden=false;$('authTitle').textContent='Вход';$('authSub').textContent='Логин, пароль и код из приложения-аутентификатора'}
-  if(mode==='backup'){$('authBackup').hidden=false;$('authTitle').textContent='Запасной вход';$('authSub').textContent='Используй запасной пароль, если 2FA недоступна'}
-  if(mode==='setup'){$('authSetup').hidden=false;$('authTitle').textContent='Первая настройка';$('authSub').textContent='Создай логин, пароли и подключи 2FA'}
+  ['authLogin','authBackup','authSetup','authDb'].forEach(id=>$(id).hidden=true);
+  const ids={login:'authLogin',backup:'authBackup',setup:'authSetup',db:'authDb'};
+  const txt={
+    login:['Вход','Введи 6-значный код из приложения-аутентификатора'],
+    backup:['Запасной вход','Введи запасной пароль, если 2FA недоступна'],
+    setup:['Регистрация','Придумай запасной пароль и подключи 2FA'],
+    db:['Подключение к базе','Укажи параметры своего MySQL-сервера']
+  };
+  $(ids[mode]).hidden=false;
+  $('authTitle').textContent=txt[mode][0];
+  $('authSub').textContent=txt[mode][1];
 }
-function showAuth(setup){
+function showAuth(mode){
   $('auth').hidden=false;
   $('setupStep1').hidden=false;$('setupStep2').hidden=true;
-  setAuthMode(setup?'setup':'login');
+  setAuthMode(mode);
 }
 $('lToBackup').onclick=()=>setAuthMode('backup');
 $('bBack').onclick=()=>setAuthMode('login');
 $('lGo').onclick=async()=>{
-  try{
-    const j=await api('/api/login',{method:'POST',noAuth:true,body:{username:$('lUser').value.trim(),password:$('lPass').value,code:$('lCode').value.trim()}});
-    await loadAndStart();
-  }catch(e){toast(e.message)}
+  try{await api('/api/login',{method:'POST',noAuth:true,body:{code:$('lCode').value.trim()}});await loadAndStart()}
+  catch(e){toast(e.message)}
 };
 $('bGo').onclick=async()=>{
   try{
-    const j=await api('/api/login/backup',{method:'POST',noAuth:true,body:{username:$('bUser').value.trim(),backup:$('bPass').value}});
+    await api('/api/login/backup',{method:'POST',noAuth:true,body:{backup:$('bPass').value}});
     toast('Вход по запасному паролю. Смени 2FA в Настройках.');
     await loadAndStart();
   }catch(e){toast(e.message)}
 };
 $('sGo').onclick=async()=>{
   try{
-    const j=await api('/api/setup',{method:'POST',noAuth:true,body:{username:$('sUser').value.trim(),password:$('sPass').value,backup:$('sBk').value}});
+    const j=await api('/api/setup',{method:'POST',noAuth:true,body:{backup:$('sBk').value}});
     $('setupStep1').hidden=true;$('setupStep2').hidden=false;
     $('sSecret').textContent=j.secret;$('sLink').href=j.otpauth;
   }catch(e){toast(e.message)}
 };
 $('sConfirm').onclick=async()=>{
+  try{await api('/api/setup/confirm',{method:'POST',noAuth:true,body:{code:$('sCode').value.trim()}});await loadAndStart()}
+  catch(e){toast(e.message)}
+};
+$('dSave').onclick=async()=>{
   try{
-    await api('/api/setup/confirm',{method:'POST',noAuth:true,body:{code:$('sCode').value.trim()}});
-    await loadAndStart();
+    await api('/api/db/config',{method:'POST',noAuth:true,body:{host:$('dHost').value.trim(),port:$('dPort').value.trim(),user:$('dUser').value.trim(),password:$('dPass').value,database:$('dName').value.trim()}});
+    toast('База подключена');
+    await boot();
   }catch(e){toast(e.message)}
 };
+async function boot(){
+  let st;
+  try{st=await api('/api/auth/status',{noAuth:true})}
+  catch(e){toast('Нет связи с сервером');return}
+  if(!st.db)return showAuth('db');
+  if(st.user)return loadAndStart();
+  showAuth(st.setup?'setup':'login');
+}
 async function loadAndStart(){
   $('auth').hidden=true;
   const st=await api('/api/state');
@@ -961,10 +987,26 @@ function startApp(){
     .catch(e=>{$('dbStatus').textContent='Нет подключения к базе: '+e.message});
   openDay(todayIso());
 }
-$('btnPass').onclick=async()=>{try{await api('/api/account/password',{method:'POST',body:{password:$('accPass').value,newPassword:$('accPass2').value}});toast('Пароль изменён')}catch(e){toast(e.message)}};
-$('btnBk').onclick=async()=>{try{await api('/api/account/backup',{method:'POST',body:{password:$('accBk').value,backup:$('accBk2').value}});toast('Запасной пароль изменён')}catch(e){toast(e.message)}};
-$('btn2faStart').onclick=async()=>{try{const j=await api('/api/2fa/start',{method:'POST',body:{password:$('fa2Pass').value}});$('fa2Out').hidden=false;$('fa2Secret').textContent=j.secret;$('fa2Link').href=j.otpauth}catch(e){toast(e.message)}};
-$('btn2faConfirm').onclick=async()=>{try{await api('/api/2fa/confirm',{method:'POST',body:{code:$('fa2Code').value.trim()}});$('fa2Out').hidden=true;toast('2FA обновлена')}catch(e){toast(e.message)}};
+$('btnBk').onclick=async()=>{
+  try{await api('/api/account/backup',{method:'POST',body:{auth:$('accAuth').value,backup:$('accBk2').value}});toast('Запасной пароль изменён')}
+  catch(e){toast(e.message)}
+};
+$('btn2faStart').onclick=async()=>{
+  try{
+    const j=await api('/api/2fa/start',{method:'POST',body:{auth:$('fa2Auth').value}});
+    $('fa2Out').hidden=false;$('fa2Secret').textContent=j.secret;$('fa2Link').href=j.otpauth;
+  }catch(e){toast(e.message)}
+};
+$('btn2faConfirm').onclick=async()=>{
+  try{await api('/api/2fa/confirm',{method:'POST',body:{code:$('fa2Code').value.trim()}});$('fa2Out').hidden=true;toast('2FA обновлена')}
+  catch(e){toast(e.message)}
+};
+$('cSave').onclick=async()=>{
+  try{
+    await api('/api/db/config',{method:'POST',body:{host:$('cHost').value.trim(),port:$('cPort').value.trim(),user:$('cUser').value.trim(),password:$('cPass').value,database:$('cName').value.trim()}});
+    $('cPass').value='';toast('Подключение обновлено');
+  }catch(e){toast(e.message)}
+};
 $('btnLogout').onclick=async()=>{await api('/api/logout',{method:'POST'}).catch(()=>{});location.reload()};
 $('btnImport').onclick=()=>$('sqlFile').click();
 $('sqlFile').onchange=async e=>{

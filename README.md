@@ -9,7 +9,7 @@
 - `.github/workflows/build-image.yml` — сборка образа сервера и публикация в ghcr.io
 
 ## Как опубликовать
-1. Замени `OWNER` на свой логин GitHub во всех файлах (`umbrel-app.yml`, `docker-compose.yml`).
+1. Замени `dmytrosmexoff` на свой логин GitHub во всех файлах (`umbrel-app.yml`, `docker-compose.yml`).
    В compose логин пиши маленькими буквами.
 2. Загрузи репозиторий на GitHub.
 3. Создай тег версии: `git tag v1.0.0 && git push --tags`. Workflow соберёт образ
@@ -19,7 +19,7 @@
 
 ## Как установить в Umbrel
 Umbrel → App Store → значок «...» → Community App Stores → вставить
-`https://github.com/OWNER/diary-umbrel-store` → Add. Затем установить «Дневник дня».
+`https://github.com/dmytrosmexoff/diary` → Add. Затем установить «Дневник дня».
 
 ## Первый запуск
 Задать логин, основной пароль, запасной пароль, затем подключить 2FA в приложении-аутентификаторе.
